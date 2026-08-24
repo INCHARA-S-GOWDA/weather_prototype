@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Local Weather</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="weather-app">
+
+        <header>
+            <h1>Local Weather</h1>
+
+            <p id="location">
+                Your Location
+            </p>
+
+            <button id="locationButton">
+                📍 Use My Location
+            </button>
+        </header>
+
+
+        <!-- Current temperature -->
+
+        <section class="weather-card">
+
+            <h2>Current Temperature</h2>
+
+            <div id="temperature">
+                --°F
+            </div>
+
+            <p id="condition">
+                Waiting for weather data...
+            </p>
+
+        </section>
+
+
+        <!-- Rain / umbrella -->
+
+        <section class="weather-card">
+
+            <h2>☔ Rain Check</h2>
+
+            <div id="rainRecommendation">
+                --
+            </div>
+
+            <p id="rainDetails">
+                Rain information will appear here.
+            </p>
+
+        </section>
+
+
+        <!-- Feels like -->
+
+        <section class="weather-card">
+
+            <h2>🌡️ How Does It Feel?</h2>
+
+            <div id="feelsLike">
+                --°F
+            </div>
+
+            <p id="wind">
+                Wind: --
+            </p>
+
+        </section>
+
+
+        <!-- Outdoor recommendation -->
+
+        <section class="weather-card">
+
+            <h2>🌤️ Go Outside?</h2>
+
+            <div id="outdoorRecommendation">
+                --
+            </div>
+
+            <p id="outdoorDetails">
+                Outdoor conditions will appear here.
+            </p>
+
+            <p id="uvIndex">
+                UV Index: --
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
