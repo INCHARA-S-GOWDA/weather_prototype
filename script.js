@@ -13,8 +13,12 @@ const outdoorRecommendationText =
     document.getElementById("outdoorRecommendation");
 const outdoorDetailsText =
     document.getElementById("outdoorDetails");
-const uvIndexText =
-    document.getElementById("uvIndex");
+const nextHourTemperatureText =
+    document.getElementById("nextHourTemperature");
+const nextHourConditionText =
+    document.getElementById("nextHourCondition");
+const nextHourRainText =
+    document.getElementById("nextHourRain");
 
 locationButton.addEventListener("click", function () {
 
@@ -36,10 +40,15 @@ locationButton.addEventListener("click", function () {
             const latitude = position.coords.latitude;
             const longitude = position.coords.longitude;
 
-            locationText.textContent =
-                `Latitude: ${latitude.toFixed(4)}, Longitude: ${longitude.toFixed(4)}`;
+           locationText.textContent = "Finding your area...";
 
             try {
+
+                const locationName =
+                    await getLocationName(latitude, longitude);
+
+                locationText.textContent =
+                    `📍 ${locationName}`;
 
                 await getWeather(latitude, longitude);
 
@@ -48,7 +57,7 @@ locationButton.addEventListener("click", function () {
                 console.error(error);
 
                 locationText.textContent =
-                    "Unable to retrieve weather data.";
+                    "Unable to retrieve location.";
             }
         },
 
@@ -71,7 +80,7 @@ async function getWeather(latitude, longitude) {
         `?latitude=${latitude}` +
         `&longitude=${longitude}` +
         `&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m` +
-        `&hourly=precipitation_probability,uv_index` +
+        '&hourly=precipitation_probability,uv_index,temperature_2m,weather_code' +
         `&temperature_unit=fahrenheit` +
         `&wind_speed_unit=mph` +
         `&timezone=auto`;
@@ -96,6 +105,7 @@ async function getWeather(latitude, longitude) {
 function displayWeather(data) {
 
     const current = data.current;
+    const hourly = data.hourly;
 
 
     // Current temperature
@@ -121,7 +131,25 @@ function displayWeather(data) {
     conditionText.textContent =
         getWeatherDescription(current.weather_code);
 
+        // Next hour forecast
 
+    const nextHourTemperature =
+        hourly.temperature_2m[1];
+
+    const nextHourRainChance =
+        hourly.precipitation_probability[1];
+
+    const nextHourWeatherCode =
+        hourly.weather_code[1];
+
+    nextHourTemperatureText.textContent =
+        `${Math.round(nextHourTemperature)}°F`;
+
+    nextHourConditionText.textContent =
+        getWeatherDescription(nextHourWeatherCode);
+
+    nextHourRainText.textContent =
+        `Rain chance: ${nextHourRainChance}%`;
     // Show rain information
 
     displayRainRecommendation(data);
@@ -182,7 +210,7 @@ function displayRainRecommendation(data) {
 
 
     rainDetailsText.textContent =
-        `Highest rain chance in the next few hours: ${maximumRainChance}%`;
+        `Highest rain chance in the next 4 hours: ${maximumRainChance}%`;
 
 
     if (maximumRainChance >= 40) {
@@ -219,19 +247,13 @@ function displayOutdoorRecommendation(data) {
         );
 
 
-    // Display UV index
-
-    uvIndexText.textContent =
-        `UV Index: ${uvIndex.toFixed(1)}`;
-
-
     // Display conditions
 
     outdoorDetailsText.textContent =
         `Feels like ${Math.round(feelsLike)}°F • ` +
         `Rain chance ${rainChance}% • ` +
         `Wind ${Math.round(windSpeed)} mph • ` +
-        `UV ${uvIndex.toFixed(1)}`;
+        `UV index ${uvIndex.toFixed(1)}`;
 
 
     // Decide whether it is a good time to go outside
@@ -265,4 +287,28 @@ function displayOutdoorRecommendation(data) {
         outdoorRecommendationText.textContent =
             "⚠️ Consider the weather before going out";
     }
+}
+
+async function getLocationName(latitude, longitude) {
+
+    const url =
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Location lookup failed.");
+    }
+
+    const data = await response.json();
+
+    const address = data.address;
+
+    return (
+        address.city ||
+        address.town ||
+        address.village ||
+        address.suburb ||
+        "Your Location"
+    );
 }
